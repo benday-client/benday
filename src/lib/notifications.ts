@@ -168,7 +168,6 @@ async function loadSubjectPosts(
   ]
   const posts = new Map<string, PostModel>()
   if (uris.length === 0) return posts
-  const reader = agent.withProxy('bsky_appview', 'did:web:api.bsky.app')
   // the chunks are independent reads and start together; they merge in source
   // order, and a failed chunk is only missing context for its own rows
   const chunks: string[][] = []
@@ -176,7 +175,7 @@ async function loadSubjectPosts(
     chunks.push(uris.slice(index, index + SUBJECT_CHUNK))
   }
   const settled = await Promise.allSettled(
-    chunks.map((chunk) => reader.app.bsky.feed.getPosts({ uris: chunk })),
+    chunks.map((chunk) => agent.app.bsky.feed.getPosts({ uris: chunk })),
   )
   for (const result of settled) {
     if (result.status === 'rejected') continue
@@ -186,7 +185,7 @@ async function loadSubjectPosts(
 }
 
 export async function fetchNotifications(viewerDid: string): Promise<NotificationPage> {
-  const agent = requireViewerAgent(viewerDid)
+  const agent = requireViewerAgent(viewerDid).withProxy('bsky_appview', 'did:web:api.bsky.app')
   const response = await agent.listNotifications({ limit: NOTIFICATION_LIMIT })
   // the card list hides muted and blocked authors, but the seen cursor must
   // advance past the newest wire row or a hidden newest notification is
@@ -215,7 +214,7 @@ export async function fetchNotifications(viewerDid: string): Promise<Notificatio
 export async function markNotificationsSeen(viewerDid: string, seenAt: string): Promise<boolean> {
   try {
     // a mismatched account returns false before any request leaves the tab
-    const agent = requireViewerAgent(viewerDid)
+    const agent = requireViewerAgent(viewerDid).withProxy('bsky_appview', 'did:web:api.bsky.app')
     await agent.updateSeenNotifications(seenAt)
     return true
   } catch {

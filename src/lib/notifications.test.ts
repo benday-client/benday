@@ -213,6 +213,54 @@ describe('notification seen state', () => {
     await expect(useAuthStore.getState().signIn(session.did, 'password')).resolves.toBe(true)
   }
 
+  it('reads and marks notifications through an external pds appview', async () => {
+    await signIn(ALICE, PDS_A)
+    const seenAt = '2026-10-30T12:00:00.000Z'
+    let seenBody: unknown = null
+    transport.route('GET', `${PDS_A}/xrpc/app.bsky.notification.listNotifications`, (request) => {
+      if (
+        request.headers['atproto-proxy'] !== 'did:web:api.bsky.app#bsky_appview' ||
+        request.headers['authorization'] !== 'Bearer alice-access'
+      ) {
+        return jsonResponse(501, {
+          error: 'MethodNotImplemented',
+          message: 'appview proxy required',
+        })
+      }
+      return jsonResponse(200, {
+        notifications: [
+          wireNotification({
+            reason: 'follow',
+            author: { did: 'did:plc:visitor', handle: 'visitor.test' },
+            indexedAt: seenAt,
+          }),
+        ],
+      })
+    })
+    transport.route('POST', `${PDS_A}/xrpc/app.bsky.notification.updateSeen`, (request) => {
+      if (
+        request.headers['atproto-proxy'] !== 'did:web:api.bsky.app#bsky_appview' ||
+        request.headers['authorization'] !== 'Bearer alice-access'
+      ) {
+        return jsonResponse(501, {
+          error: 'MethodNotImplemented',
+          message: 'appview proxy required',
+        })
+      }
+      seenBody = JSON.parse(request.body ?? 'null')
+      return jsonResponse(200, {})
+    })
+
+    const page = await fetchNotifications(ALICE.did)
+
+    expect(page.notifications.map((notification) => notification.author.handle)).toEqual([
+      'visitor.test',
+    ])
+    expect(page.newestIndexedAt).toBe(seenAt)
+    await expect(markNotificationsSeen(ALICE.did, seenAt)).resolves.toBe(true)
+    expect(seenBody).toEqual({ seenAt })
+  })
+
   it('issues no seen request for a previous account', async () => {
     await signIn(ALICE, PDS_A)
     await signIn(BRAVO, PDS_B)
