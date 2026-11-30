@@ -91,7 +91,10 @@ async function restore(): Promise<OAuthAccount | null> {
     }
 
     const agent = new Agent(result.session)
-    const profile = await agent.getProfile({ actor: result.session.sub }).catch(() => null)
+    const profile = await agent
+      .withProxy('bsky_appview', 'did:web:api.bsky.app')
+      .getProfile({ actor: result.session.sub })
+      .catch(() => null)
     if (epoch !== oauthEpoch) {
       await result.session.signOut().catch(() => null)
       return null

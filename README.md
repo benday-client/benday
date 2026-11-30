@@ -15,6 +15,9 @@ A Bluesky account is required. Preferences, drafts and sessions are stored in
 your browser; the app does not store account data on a project-owned server.
 Passwords are never stored.
 
+Your account can be hosted on Bluesky or an independent PDS. Its PDS must allow
+browser requests and access to the Bluesky AppView.
+
 ## Getting started
 
 Use **Node.js 24.15.0 or newer within the 24.x LTS line** and **pnpm 12.16.1**.

@@ -105,9 +105,12 @@ it('authorizes after native database invalidation and retains callbacks and the 
     }),
   )
   transport.route('POST', `${ISSUER}/revoke`, () => jsonResponse(200, {}))
-  transport.route('GET', `${PDS}/xrpc/app.bsky.actor.getProfile`, () =>
-    jsonResponse(200, { did: DID, handle: 'reader.test' }),
-  )
+  transport.route('GET', `${PDS}/xrpc/app.bsky.actor.getProfile`, (request) => {
+    if (request.headers['atproto-proxy'] !== 'did:web:api.bsky.app#bsky_appview') {
+      return jsonResponse(501, { error: 'MethodNotImplemented', message: 'appview proxy required' })
+    }
+    return jsonResponse(200, { did: DID, handle: 'reader.test' })
+  })
 
   const redirects: URL[] = []
   const navigationError = new Error('navigation stopped at the browser boundary')
@@ -177,7 +180,13 @@ it('authorizes after native database invalidation and retains callbacks and the 
   // A failed redirect must not detach the committed session from sign-out or
   // dispose the storage used by its agent. Only the redirect client is ended.
   await expect(signInOAuth(DID)).rejects.toBe(navigationError)
-  expect((await account?.agent.getProfile({ actor: DID }))?.data.did).toBe(DID)
+  expect(
+    (
+      await account?.agent
+        .withProxy('bsky_appview', 'did:web:api.bsky.app')
+        .getProfile({ actor: DID })
+    )?.data.did,
+  ).toBe(DID)
   await signOutOAuth()
   expect(await storedKeys('session')).not.toContain(DID)
   expect(transport.calls.some((call) => call.url === `${ISSUER}/revoke`)).toBe(true)

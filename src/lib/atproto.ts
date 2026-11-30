@@ -143,7 +143,10 @@ export async function fetchFeedPage(
     }
 
     case 'feed': {
-      const reader = viewerDid === null ? createAgent() : requireViewerAgent(viewerDid)
+      const reader =
+        viewerDid === null
+          ? createAgent()
+          : requireViewerAgent(viewerDid).withProxy('bsky_appview', 'did:web:api.bsky.app')
       const response = await reader.app.bsky.feed.getFeed({
         feed: source.uri,
         limit,
