@@ -20,6 +20,12 @@ Passwords are never stored.
 Your account can be hosted on Bluesky or an independent PDS. Its PDS must allow
 browser requests and access to the Bluesky AppView.
 
+Portal sign-in requests permission only for Benday's post and relationship
+actions, authenticated reads, notifications, mutes and feed feedback. It does
+not request access to other apps' records, uploads, chat or account management.
+Existing portal sessions keep their original permissions; sign out and sign in
+again to replace an older, broader session.
+
 ## Getting started
 
 Use **Node.js 24.15.0 or newer within the 24.x LTS line** and **pnpm 12.16.1**.

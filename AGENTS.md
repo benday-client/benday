@@ -285,7 +285,8 @@ gate runs in ci on every pull request.
   sign-in keeps the existing session and client, and sign-out disposes it after
   revocation. keep the native indexedDB lifecycle regression in
   `src/lib/oauth.browser.test.ts`.
-- portal login uses `atproto transition:generic` on `127.0.0.1` and `[::1]`
+- portal login uses the granular scope in `src/lib/oauthMetadata.ts` on
+  `127.0.0.1` and `[::1]`
   and on the exact https origin baked into the build (`benday.qex.at` by
   default, or `BENDAY_PUBLIC_ORIGIN`). the hosted client id is that origin's
   `/oauth-client-metadata.json` url and never follows the active route; tokens
