@@ -2,6 +2,7 @@ import type { BrowserOAuthClient } from '@atproto/oauth-client-browser'
 import { afterEach, expect, it, vi } from 'vitest'
 import { installTransport, jsonResponse } from '../test/transport'
 import { loopbackClientId, restoreOAuth, signInOAuth, signOutOAuth } from './oauth'
+import { OAUTH_SCOPE } from './oauthMetadata'
 
 const DATABASE_NAME = '@atproto-oauth-client'
 const DID = 'did:plc:aaaaaaaaaaaaaaaaaaaaaaaa'
@@ -58,6 +59,7 @@ afterEach(async () => {
 })
 
 it('authorizes after native database invalidation and retains callbacks and the committed session', async () => {
+  const authorizations = new Map<string, URLSearchParams>()
   const transport = installTransport()
   const NativeBroadcastChannel = globalThis.BroadcastChannel
   vi.stubGlobal(
@@ -86,6 +88,8 @@ it('authorizes after native database invalidation and retains callbacks and the 
       issuer: ISSUER,
       authorization_endpoint: `${ISSUER}/authorize`,
       token_endpoint: `${ISSUER}/token`,
+      pushed_authorization_request_endpoint: `${ISSUER}/par`,
+      require_pushed_authorization_requests: true,
       revocation_endpoint: `${ISSUER}/revoke`,
       token_endpoint_auth_methods_supported: ['none'],
       client_id_metadata_document_supported: true,
@@ -94,13 +98,20 @@ it('authorizes after native database invalidation and retains callbacks and the 
       code_challenge_methods_supported: ['S256'],
     }),
   )
+  // AT Protocol uses PAR: granular grants and the loopback client ID need not
+  // fit the SDK's legacy, non-PAR authorization URL limit.
+  transport.route('POST', `${ISSUER}/par`, (request) => {
+    const requestUri = `urn:ietf:params:oauth:request_uri:${authorizations.size}`
+    authorizations.set(requestUri, new URLSearchParams(request.body ?? ''))
+    return jsonResponse(201, { request_uri: requestUri, expires_in: 60 })
+  })
   transport.route('POST', `${ISSUER}/token`, () =>
     jsonResponse(200, {
       sub: DID,
       token_type: 'DPoP',
       access_token: 'access-token',
       refresh_token: 'refresh-token',
-      scope: 'atproto transition:generic',
+      scope: OAUTH_SCOPE,
       expires_in: 3600,
     }),
   )
@@ -139,7 +150,9 @@ it('authorizes after native database invalidation and retains callbacks and the 
   expect(versionChanged).toBe(true)
 
   await expect(signInOAuth(DID)).rejects.toBe(navigationError)
-  const rejectedState = redirects[0]?.searchParams.get('state')
+  const rejectedRequest = authorizations.get(redirects[0]?.searchParams.get('request_uri') ?? '')
+  expect(rejectedRequest?.get('scope')).toBe(OAUTH_SCOPE)
+  const rejectedState = rejectedRequest?.get('state')
   expect(rejectedState).toBeTruthy()
   expect(await storedKeys('state')).toContain(rejectedState)
   history.replaceState(null, '', `/feed?view=following#error=access_denied&state=${rejectedState}`)
@@ -151,7 +164,8 @@ it('authorizes after native database invalidation and retains callbacks and the 
   // A later attempt must also get usable storage, and disposing its client
   // must leave the persisted state available to the callback's new client.
   await expect(signInOAuth(DID)).rejects.toBe(navigationError)
-  const acceptedState = redirects[1]?.searchParams.get('state')
+  const acceptedRequest = authorizations.get(redirects[1]?.searchParams.get('request_uri') ?? '')
+  const acceptedState = acceptedRequest?.get('state')
   expect(acceptedState).toBeTruthy()
   history.replaceState(
     null,

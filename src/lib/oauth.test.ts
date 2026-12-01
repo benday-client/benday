@@ -15,7 +15,7 @@ describe('loopbackClientId', () => {
     expect(id.slice(0, id.indexOf('?'))).toBe('http://localhost')
     const params = new URL(id).searchParams
     expect(params.get('redirect_uri')).toBe('http://127.0.0.1:4180/feed')
-    expect(params.get('scope')).toBe('atproto transition:generic')
+    expect(params.get('scope')).toBe(createOAuthClientMetadata('https://benday.example').scope)
   })
 
   it('rewrites localhost to the loopback address on the redirect', () => {
@@ -101,6 +101,65 @@ describe('hosted portal identity', () => {
     'https://benday.example:8443',
   ])('rejects an unusable deployment origin %s', (origin) => {
     expect(() => createOAuthClientMetadata(origin)).toThrow()
+  })
+})
+
+describe.each([
+  ['hosted', createOAuthClientMetadata('https://benday.example').scope],
+  [
+    'loopback',
+    new URL(
+      loopbackClientId({ hostname: '127.0.0.1', port: '5173', pathname: '/feed' }),
+    ).searchParams.get('scope') ?? '',
+  ],
+])('%s portal permissions', (_client, scope) => {
+  const permissions = scope.split(' ').map((permission) => {
+    const [resource, query] = permission.split('?')
+    return { resource, params: new URLSearchParams(query) }
+  })
+
+  it('only creates and deletes the five record types used by the client', () => {
+    const records = permissions.filter(({ resource }) => resource?.startsWith('repo:'))
+    expect(records.map(({ resource }) => resource).sort()).toEqual([
+      'repo:app.bsky.feed.like',
+      'repo:app.bsky.feed.post',
+      'repo:app.bsky.feed.repost',
+      'repo:app.bsky.graph.block',
+      'repo:app.bsky.graph.follow',
+    ])
+    for (const { params } of records) {
+      expect(params.getAll('action').sort()).toEqual(['create', 'delete'])
+    }
+  })
+
+  it('restricts RPC methods and audiences without preventing feedback to other generators', () => {
+    const rpcs = permissions.filter(({ resource }) => resource?.startsWith('rpc:'))
+    expect(rpcs.map(({ resource }) => resource).sort()).toEqual([
+      'rpc:app.bsky.actor.getPreferences',
+      'rpc:app.bsky.actor.getProfile',
+      'rpc:app.bsky.actor.getProfiles',
+      'rpc:app.bsky.feed.getFeed',
+      'rpc:app.bsky.feed.getFeedGenerators',
+      'rpc:app.bsky.feed.getPosts',
+      'rpc:app.bsky.feed.sendInteractions',
+      'rpc:app.bsky.graph.muteActor',
+      'rpc:app.bsky.graph.unmuteActor',
+      'rpc:app.bsky.notification.listNotifications',
+      'rpc:app.bsky.notification.updateSeen',
+    ])
+    for (const { resource, params } of rpcs) {
+      expect(params.get('aud')).toBe(
+        resource === 'rpc:app.bsky.feed.sendInteractions'
+          ? '*'
+          : 'did:web:api.bsky.app#bsky_appview',
+      )
+    }
+  })
+
+  it('does not grant transitional, account, identity, upload or permission-set access', () => {
+    expect([...new Set(permissions.map(({ resource }) => resource?.split(':')[0]))].sort()).toEqual(
+      ['atproto', 'repo', 'rpc'],
+    )
   })
 })
 
