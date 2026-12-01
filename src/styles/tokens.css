@@ -1,6 +1,7 @@
 /* Benday's adaptation of doll.systems: near-black neutral surfaces, a single
    violet signal, serif headings, sans reading text and monospace metadata.
-   Source: https://doll.systems/_astro/LinkGraph.CdnPADRq.css (2026-11-17).
+   Sources: https://doll.systems/_astro/LinkGraph.CdnPADRq.css (2026-11-17);
+   https://tangled.org/doll.systems/dollpds/tree/main/frontend/src/styles (2026-12-01).
    Light mode and readable status/muted roles are Benday adaptations. */
 
 :root {
@@ -90,12 +91,17 @@
   --paper: #0c0c0c;
   --panel: #101010;
   --panel-raised: #191919;
+  --surface-input: #050505;
+  --line-faint: #1c1c1c;
   --line: #353535;
   --line-strong: #646464;
   --accent: #c79fef;
   --accent-hover: #ddc1f7;
   --danger: #e9a6a6;
   --shadow: #000000;
+  --dialog-backdrop:
+    repeating-conic-gradient(var(--void) 0 25%, transparent 0 50%) 0 0 / 2px 2px,
+    rgba(0, 0, 0, 0.72);
 }
 
 [data-theme="light"] {
@@ -108,12 +114,15 @@
   --paper: #faf9f7;
   --panel: #eeece9;
   --panel-raised: #e5e1dd;
+  --surface-input: #fffefa;
+  --line-faint: #dedad4;
   --line: #c6c1ba;
   --line-strong: #7d766e;
   --accent: #70428c;
   --accent-hover: #58316f;
   --danger: #963f46;
   --shadow: #d8d3cc;
+  --dialog-backdrop: color-mix(in srgb, var(--ink) 20%, transparent);
 }
 
 :root,
@@ -125,4 +134,5 @@
   --fill-solid-hover: var(--accent-hover);
   --on-accent: var(--void);
   --selection-ink: var(--void);
+  --hard-shadow: 4px 4px 0 0 var(--void), 4px 4px 0 1px var(--line-strong);
 }

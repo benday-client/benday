@@ -533,10 +533,16 @@ still owns the surface.
 Benday adapts the visual language inspected on [doll.systems](https://doll.systems/),
 including its home, maintenance article, about, latest and colophon pages on
 2026-11-17. the source stylesheet is
-`https://doll.systems/_astro/LinkGraph.CdnPADRq.css`. Benday uses its own
-typography stack and content, not the reference's brand, artwork, graph or
-article text. light mode, the readable status roles and the calmer light texture
-are Benday adaptations.
+`https://doll.systems/_astro/LinkGraph.CdnPADRq.css`; the control treatments and
+layered CRT glass also draw on
+[dollpds styles](https://tangled.org/doll.systems/dollpds/tree/main/frontend/src/styles).
+Benday keeps its own fonts, content and card layout, not either reference's brand
+or artwork. light mode, readable status roles and calmer texture are adaptations.
+
+dollpds's code is AGPL-3.0-or-later; it is a visual reference, not a vendored
+stylesheet. the grain tile is generated for Benday. all three webfonts remain
+under SIL OFL 1.1, with their full copyright and licence notices shipped from
+`public/licenses/`.
 
 - appearance is `light`, `dark` or `system`; system follows
   `prefers-color-scheme`. the store derives the active `theme`, a fresh state
@@ -553,7 +559,9 @@ are Benday adaptations.
 - type is three faces on one spine. `--font-display`, a regular serif, sets
   headings at `--text-headline` 64, `--text-title` 36 or `--text-subtitle` 24;
   headings carry `--ink-heading`, zero `letter-spacing` and `--leading-heading`,
-  except the gate headline which uses `--leading-display`. `--font-reading` sets
+  except the gate headline which uses `--leading-display`. the landing headline
+  scales from 36 to 88px with tighter tracking; the serif wordmark scales 18–24px.
+  `--font-reading` sets
   reading text at `--text-reading` 18 over `--leading-reading` 1.4. `--font-mono`
   sets chrome — navigation, timestamps, handles and action labels — at
   `--text-chrome` 12 over `--leading-chrome` 20; tracked uppercase labels are
@@ -564,29 +572,31 @@ are Benday adaptations.
   horizontal origin for the top bar, the gate card and every route column; no
   shell rule computes its own inset. the reading column centres at
   `min(100%, var(--measure-reading))` (40rem) within it.
-- square surfaces use neutral hairlines, not head washes or glow. focus keeps
-  the inset double hairline on deck cards and a visible violet outline on
-  controls. the active tab uses a restrained tinted field; engaged actions keep
-  their underline so state never relies on colour alone.
+- square surfaces use neutral hairlines, inset fields and hard-offset dialog
+  shadows. secondary controls invert to ink on hover; violet stays with focus,
+  active states, carets and primary actions. focus keeps the inset double hairline
+  on deck cards and a visible violet control outline. the current tab has a
+  tinted prompt line; engaged actions retain their underline so state never
+  relies on colour alone. disabled fields keep dashed borders; dark dialog
+  backdrops use static dither and light backdrops use a soft neutral tint.
 - static imagery and video posters use the one monochrome grunge/Bayer filter
   in `DitherDefs.tsx` and `dither.css`. `imageEffects` is on by default; off,
   `DitherImage` emits `data-effect="none"` and imagery paints plainly, and
   playing video frames are never filtered. a decoded bitmap reveals over
   `--dither-swap` (320ms) in `steps(3, end)`, from opacity 0 and scale 1.02,
   and reduced motion drops the reveal.
-- motion is step-only. `--motion-ease` is `steps(4, end)`; UI transitions and
+- UI motion is step-only. `--motion-ease` is `steps(4, end)`; transitions and
   arrivals use `--motion-dur` (160ms), while deck deals and the dither reveal
   use 320ms (`--deal-dur`, `--dither-swap`). route, dialog and deck arrivals
   stay quiet, with no springs or per-scheme choreography. reduced motion
   collapses transitions and animation in `base.css`; dialog dismissal keeps its
   transition completion and timeout fallback.
-- `texture.css` carries the reference's CRT residue last in the cascade. every
-  body line takes a fixed 1px chromatic fringe from a warm and a cool tint;
-  display faces — headings plus card, name and dialog titles — take a stronger
-  pair. a fixed, non-interactive `body::after` scanline field sits at z-index 30:
-  above the app shell and content, below native dialogs in the top layer. light
-  mode uses calmer tints and a near-transparent scan dark. nothing here
-  animates, so the static texture survives reduced motion.
+- `texture.css` carries the CRT glass last in the cascade: fixed 1px chromatic
+  fringe, scanlines, a subtle vignette and one static grain tile. a faint roll
+  band moves by transform over 14 seconds only without reduced motion; otherwise
+  it stays offscreen. all glass layers sit at z-index 30 above the shell but
+  below native dialogs, and never intercept input. light mode lowers the grain,
+  vignette and fringe intensity. reading text never flickers.
 - settings and keyboard help keep their searchable sections. settings contains
   only appearance mode, keyboard shortcuts, dither effects, account and transfer.
 - change `Theme`, `themes.ts`, the `index.html` colour table, `tokens.css`,

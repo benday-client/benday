@@ -1,18 +1,8 @@
-/* CRT residue: the reference's chromatic fringe on type plus its fixed
-   scanline field, carried last so it changes texture only. Fringe and scan
-   values are copied from
-   https://doll.systems/_astro/LinkGraph.CdnPADRq.css (2026-11-17):
-   --display-pixel: 1px;
-   body { text-shadow: calc(-1px) 0 #ff787810, 1px 0 #84dfff14 }
-   h1..h6 { text-shadow: calc(-1px) 0 #ff787838, 1px 0 #84dfff3d }
-   .screen-lines { background: repeating-linear-gradient(to bottom,
-     #ffffff07 0 1px, #00000018 1px 2px) }
-
-   The 1px shift is fixed at every size: alpha, not offset, scales, so 12px
-   mono keeps a crisp edge and the 72px headline never smears. Light mode has
-   no reference counterpart; tints and the dark scanline row drop to a calm
-   fraction so paper stays paper. Nothing here animates, so there is no motion
-   to disable under prefers-reduced-motion and the static texture stays. */
+/* CRT glass: fixed 1px type fringe, scanlines, vignette and a slow roll.
+   Visual references: https://doll.systems/_astro/LinkGraph.CdnPADRq.css (2026-11-17);
+   https://tangled.org/doll.systems/dollpds/blob/main/frontend/src/styles/crt.css
+   (2026-12-01). Grain uses Benday's generated tile, not an upstream SVG.
+   Reduced motion parks the roll offscreen; light mode keeps the glass quiet. */
 
 :root,
 [data-theme="dark"] {
@@ -24,6 +14,9 @@
   --texture-scanlight: #ffffff07;
   --texture-scandark: #00000018;
   --texture-scanstep: 1px;
+  --texture-vignette: #00000024;
+  --texture-grain-opacity: 0.035;
+  --texture-roll: #c4c4c40a;
 }
 
 [data-theme="light"] {
@@ -33,6 +26,9 @@
   --texture-fringe-heading-cool: #84dfff1c;
   --texture-scanlight: #ffffff00;
   --texture-scandark: #29272b08;
+  --texture-vignette: #40362c08;
+  --texture-grain-opacity: 0.015;
+  --texture-roll: #ffffff18;
 }
 
 body {
@@ -68,17 +64,51 @@ h3,
     var(--texture-fringe-shift) 0 var(--texture-fringe-heading-cool);
 }
 
-/* Fixed, non-interactive scanlines. z-index 30 clears the app shell but stays
-   under the native dialog top layer, which paints above every z-index. */
+/* These layers clear the shell, never intercept a press, and stay below native
+   dialogs in the top layer. One tiled grain image avoids animated noise. */
+html::after,
+body::before,
 body::after {
   content: "";
   position: fixed;
-  inset: 0;
   z-index: 30;
   pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--texture-scanlight) 0 var(--texture-scanstep),
-    var(--texture-scandark) var(--texture-scanstep) calc(2 * var(--texture-scanstep))
-  );
+}
+
+html::after {
+  inset: 0;
+  opacity: var(--texture-grain-opacity);
+  background-image: url("../assets/crt-grain.png");
+}
+
+body::before {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 30vh;
+  background: linear-gradient(transparent, var(--texture-roll), transparent);
+  transform: translate3d(0, -30vh, 0);
+}
+
+body::after {
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, transparent 60%, var(--texture-vignette)),
+    repeating-linear-gradient(
+      to bottom,
+      var(--texture-scanlight) 0 var(--texture-scanstep),
+      var(--texture-scandark) var(--texture-scanstep) calc(2 * var(--texture-scanstep))
+    );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body::before {
+    animation: benday-crt-roll 14s linear infinite;
+  }
+}
+
+@keyframes benday-crt-roll {
+  to {
+    transform: translate3d(0, 130vh, 0);
+  }
 }

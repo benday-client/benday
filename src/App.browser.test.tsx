@@ -121,6 +121,31 @@ describe('app shell', () => {
       view.unmount()
     }
   })
+
+  it('keeps the shell on its declared rows around the phone breakpoints', async () => {
+    const unmount = await mountApp()
+    try {
+      await document.fonts.ready
+      const bar = document.querySelector<HTMLElement>('.b-topbar')
+      if (bar === null) throw new Error('top bar missing')
+
+      for (const width of [320, 360, 361, 390, 899, 900]) {
+        await page.viewport(width, 844)
+        await vi.waitFor(() => {
+          expect(window.innerWidth).toBe(width)
+          const height = bar.getBoundingClientRect().height
+          const reserved = Number.parseFloat(getComputedStyle(bar).minHeight)
+          expect(height, `top bar rows at ${width}`).toBeCloseTo(reserved, 0)
+          expect(
+            document.documentElement.scrollWidth,
+            `page width at ${width}`,
+          ).toBeLessThanOrEqual(window.innerWidth)
+        })
+      }
+    } finally {
+      unmount()
+    }
+  })
 })
 
 // the lists every signed-in route reads; the anonymous gate must request none

@@ -251,15 +251,3 @@ it('keeps the dither on a failed post image instead of flattening it', async () 
   document.documentElement.dataset['theme'] = 'light'
   expect(filterOf(fallback)).toContain('url(#benday-dither-light)')
 })
-
-it('paints no texture or cursor token and no body overlay over the card', () => {
-  const { container } = renderCard(postFixture())
-
-  // an undeclared token computes empty even where the card inherits the theme
-  const card = getComputedStyle(requireElement<HTMLElement>(container, '.b-post-card'))
-  expect(card.getPropertyValue('--surface-texture').trim()).toBe('')
-  expect(card.getPropertyValue('--cursor-default').trim()).toBe('')
-
-  // the shell layers no noise pseudo-element over the deck
-  expect(getComputedStyle(document.body, '::before').content).toBe('none')
-})

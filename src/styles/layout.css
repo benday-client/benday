@@ -113,11 +113,11 @@
 }
 
 .b-brand__name {
-  font-family: var(--font-mono);
-  font-size: var(--text-chrome);
+  font-family: var(--font-display);
+  font-size: clamp(var(--step-2), 3vw, var(--text-subtitle));
   font-weight: 400;
-  letter-spacing: 0;
-  line-height: var(--leading-chrome);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .b-topbar__nav {
@@ -128,6 +128,7 @@
 }
 
 .b-topbar__link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 36px;
@@ -142,7 +143,8 @@
 }
 
 .b-topbar__link:hover {
-  color: var(--accent);
+  background: var(--ink);
+  color: var(--void);
   text-decoration: none;
 }
 
@@ -154,9 +156,23 @@
 }
 
 .b-topbar__link[data-active="true"] {
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  color: var(--accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    transparent
+  );
+  color: var(--ink-heading);
+}
+
+/* A parked prompt marks the current route without changing the phone row. */
+.b-topbar__link[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: var(--space-1);
+  width: 6px;
+  height: 2px;
+  background: var(--accent);
 }
 
 .b-topbar__actions {
@@ -183,9 +199,9 @@
   color: var(--text-muted);
 }
 
-.b-button.b-topbar__icon:hover .b-topbar__label,
-.b-button.b-topbar__icon:focus-visible .b-topbar__label {
-  color: var(--text-link);
+.b-button.b-topbar__icon:focus-visible .b-topbar__label,
+.b-button.b-topbar__icon:hover:not(:disabled) .b-topbar__label {
+  color: inherit;
 }
 
 .b-topbar__account {
