@@ -162,6 +162,11 @@ deleted tracked paths are skipped; explicitly named missing files still fail.
 and every push to `main`. no local hook runs the suite, and a local run is not
 the gate and never stands in for one.
 
+publication is a downstream job of that same workflow, with `needs: check`
+and a `main`-only condition. it calls the reusable `publish.yml` and checks out
+the exact checked SHA. `publish.yml` has no independent push or manual trigger;
+a manual deployment starts by dispatching `check` on `main`.
+
 open the dev server at `http://127.0.0.1:5173/` for the portal flow, or at
 `localhost` for the password form. vite and preview bind the loopback address
 only, so the dev server is never reachable from another host.

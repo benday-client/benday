@@ -54,11 +54,16 @@ before running browser tests or `pnpm check`. For contributions, run
 
 ## Deployment
 
-Deployment runs from **this repository** through
-[`.github/workflows/publish.yml`](.github/workflows/publish.yml), using the
-`HOST`, `USER` and `PASS` GitHub Actions secrets configured in
-[`benday-client/benday`](https://github.com/benday-client/benday). The workflow builds
-the app and uploads it using the existing `ssh-scp-ssh` action pattern.
+Deployment runs from **this repository** after the `check` job passes on
+`main`. [The check workflow](.github/workflows/check.yml) then calls
+[the publish workflow](.github/workflows/publish.yml) for that same commit.
+Publication has no separate push or manual trigger, so failed, cancelled or
+unfinished checks cannot publish.
+
+To redeploy manually, run the `check` workflow on `main`; publication still
+waits for its checks. The workflow builds and uploads the app using the existing
+`ssh-scp-ssh` action pattern and the `HOST`, `USER`, `PASS` and `BETA_HTPASSWD`
+secrets in [`benday-client/benday`](https://github.com/benday-client/benday).
 
 For a manual build:
 

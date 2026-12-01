@@ -1,10 +1,16 @@
 name: publish
 
 on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+  workflow_call:
+    secrets:
+      HOST:
+        required: true
+      USER:
+        required: true
+      PASS:
+        required: true
+      BETA_HTPASSWD:
+        required: true
 
 jobs:
   publish:
@@ -12,6 +18,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
       - name: Node
         uses: actions/setup-node@v4
         with:

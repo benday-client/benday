@@ -8,6 +8,8 @@ it('boots a real chromium with the production stylesheet', async () => {
   expect(main?.getBoundingClientRect().height).toBeGreaterThan(0)
   const probe = container.querySelector('[data-testid="probe"]')
   expect(probe).not.toBeNull()
-  // the production stylesheet must be applied, not a blank document
-  expect(getComputedStyle(document.body).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+  // The app shell owns the painted surface, not the surrounding test document.
+  const app = container.querySelector('.b-app')
+  if (app === null) throw new Error('app shell missing')
+  expect(getComputedStyle(app).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
 })
