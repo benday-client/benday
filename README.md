@@ -1,8 +1,10 @@
 # benday
 
 A keyboard-first Bluesky web client built around a deck of cards, with dithered
-images and light, dark and system appearance modes. Built with React, TypeScript
-and Vite.
+images, serif titles and a quiet CRT texture inspired by
+[dollpds](https://tangled.org/doll.systems/dollpds/tree/main/frontend/src/styles).
+Light, dark and system appearance modes include reduced-motion support.
+Built with React, TypeScript and Vite.
 
 ## Features
 
@@ -79,3 +81,13 @@ including the `/feed` sign-in callback, preserving query strings.
 After publishing, check the metadata response, direct navigation to `/feed`,
 sign-in and session restoration on the public origin. A local build does not
 verify hosting configuration.
+
+## Third-party notices
+
+Instrument Serif, Instrument Sans and Departure Mono are redistributed under
+the SIL Open Font License 1.1. Their full copyright and licence notices ship
+in [`public/licenses/`](public/licenses/).
+
+dollpds is a visual reference, not a vendored stylesheet. Its code is
+[AGPL-3.0-or-later](https://tangled.org/doll.systems/dollpds/blob/main/LICENSE);
+Benday uses its own grain texture.

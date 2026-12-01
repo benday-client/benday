@@ -352,9 +352,10 @@
   white-space: nowrap;
 }
 
-.b-post-card__action:hover {
-  border-bottom-color: var(--accent);
-  color: var(--ink);
+.b-post-card__action:hover:not(:disabled) {
+  border-bottom-color: var(--ink);
+  background: var(--ink);
+  color: var(--void);
   text-decoration: none;
 }
 
@@ -402,9 +403,9 @@
   border-bottom-color: var(--danger);
 }
 
-.b-post-card__action--danger:hover {
+.b-post-card__action--danger:hover:not(:disabled) {
   border-bottom-color: var(--danger);
-  color: var(--ink);
+  color: var(--void);
   text-decoration-color: var(--danger);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
@@ -426,12 +427,22 @@
 
 .b-post-card__action:disabled {
   cursor: not-allowed;
-  opacity: 0.45;
+  color: var(--text-muted);
 }
 
 .b-post-card__action:disabled:hover {
   border-bottom-color: transparent;
   color: var(--text-muted);
+}
+
+/* Preserve the engaged underline while the pointer inverts the control. */
+.b-post-card__action:is(
+  [aria-pressed="true"],
+  [data-state="copied"],
+  [data-state="failed"]
+):hover:not(:disabled) {
+  color: var(--void);
+  text-decoration-color: currentColor;
 }
 
 /* embeds ------------------------------------------------------------ */
@@ -920,7 +931,7 @@
 
 .b-profile__actions .b-post-card__action:disabled {
   cursor: default;
-  opacity: 0.55;
+  color: var(--text-muted);
 }
 
 .b-profile__actions .b-post-card__action[aria-pressed="true"],
@@ -941,6 +952,11 @@
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
+}
+
+.b-profile__actions .b-post-card__action:hover:not(:disabled) {
+  color: var(--void);
+  text-decoration-color: currentColor;
 }
 
 .b-profile__action-error {
