@@ -144,13 +144,22 @@ async function signIn(session: AtpSessionData, service: string): Promise<void> {
 }
 
 describe('fetchFeedPage', () => {
-  it('distinguishes the public reader from the signed-in one by origin', async () => {
+  it('reads public feeds anonymously and proxies signed-in feeds on an external pds', async () => {
     transport.route('GET', `${APPVIEW}/xrpc/app.bsky.feed.getFeed`, () =>
       jsonResponse(200, { feed: [{ post: wirePost(1) }] }),
     )
-    transport.route('GET', `${PDS_A}/xrpc/app.bsky.feed.getFeed`, () =>
-      jsonResponse(200, { feed: [{ post: wirePost(2) }] }),
-    )
+    transport.route('GET', `${PDS_A}/xrpc/app.bsky.feed.getFeed`, (request) => {
+      if (
+        request.headers['atproto-proxy'] !== 'did:web:api.bsky.app#bsky_appview' ||
+        request.headers['authorization'] !== 'Bearer alice-access'
+      ) {
+        return jsonResponse(501, {
+          error: 'MethodNotImplemented',
+          message: 'appview proxy required',
+        })
+      }
+      return jsonResponse(200, { feed: [{ post: wirePost(2) }] })
+    })
 
     const anonymous = await fetchFeedPage({ kind: 'feed', uri: FEED_URI }, null)
     expect(anonymous.posts[0]?.text).toBe('post 1')

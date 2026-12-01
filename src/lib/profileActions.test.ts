@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TestTransport } from '../test/transport'
 import { installTransport, jsonResponse } from '../test/transport'
 import { getAuthAgent } from './auth'
-import { unblock } from './profileActions'
+import { mute, unblock, unmute } from './profileActions'
 import { isRecord } from './records'
 
 vi.mock('./auth', () => ({
@@ -73,5 +73,39 @@ describe('unblock', () => {
 
     await expect(unblock(uri)).rejects.toThrow('invalid block record')
     expect(transport.calls).toEqual([])
+  })
+})
+
+describe('mutes on an external pds', () => {
+  const target = 'did:plc:target'
+
+  it.each([
+    { name: 'mute', action: mute, endpoint: 'muteActor', before: [], after: [target] },
+    { name: 'unmute', action: unmute, endpoint: 'unmuteActor', before: [target], after: [] },
+  ])('$name changes the appview mute list', async ({ name, action, endpoint, before, after }) => {
+    const muted = new Set(before)
+    transport.route('POST', `${PDS}/xrpc/app.bsky.graph.${endpoint}`, (request) => {
+      if (
+        request.headers['atproto-proxy'] !== 'did:web:api.bsky.app#bsky_appview' ||
+        request.headers['authorization'] !== 'Bearer access'
+      ) {
+        return jsonResponse(501, {
+          error: 'MethodNotImplemented',
+          message: 'appview proxy required',
+        })
+      }
+      const body = parseBody(request.body)
+      if (!isRecord(body) || typeof body['actor'] !== 'string') {
+        throw new Error('mute request carried no actor')
+      }
+      if (name === 'mute') muted.add(body['actor'])
+      else muted.delete(body['actor'])
+      return jsonResponse(200, {})
+    })
+    signedIn()
+
+    await action(target)
+
+    expect([...muted]).toEqual(after)
   })
 })

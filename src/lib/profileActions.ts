@@ -30,11 +30,11 @@ export async function unfollow(followUri: string): Promise<void> {
 }
 
 export async function mute(did: string): Promise<void> {
-  await requireAgent().mute(did)
+  await requireAgent().withProxy('bsky_appview', 'did:web:api.bsky.app').mute(did)
 }
 
 export async function unmute(did: string): Promise<void> {
-  await requireAgent().unmute(did)
+  await requireAgent().withProxy('bsky_appview', 'did:web:api.bsky.app').unmute(did)
 }
 
 export async function block(did: string): Promise<ProfileWriteResult> {
