@@ -29,3 +29,13 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Gate
         run: pnpm check
+
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/publish.yml
+    secrets:
+      HOST: ${{ secrets.HOST }}
+      USER: ${{ secrets.USER }}
+      PASS: ${{ secrets.PASS }}
+      BETA_HTPASSWD: ${{ secrets.BETA_HTPASSWD }}
